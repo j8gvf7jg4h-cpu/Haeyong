@@ -9,9 +9,9 @@ that proves it.
 
 | | |
 |---|---|
-| **Live URL** | `https://__SITE__.netlify.app` |
-| **Endpoint** | `POST https://__SITE__.netlify.app/api/context-war` |
-| **Deployed commit** | `__COMMIT__` |
+| **Live URL** | `https://klymb-context-war.netlify.app` |
+| **Endpoint** | `POST https://klymb-context-war.netlify.app/api/context-war` |
+| **Deployed commit** | `4087ab65e901d3acead8584e3a0ceb8c2aff50a9` (the commit live on Netlify; the follow-up commit only records the URL and the verification log) |
 | **AI usage log** | [`PROMPTS.md`](PROMPTS.md) |
 
 ---
@@ -43,7 +43,7 @@ Example — the official demo case (`CW-001`):
 ```
 
 ```bash
-curl -s -X POST https://__SITE__.netlify.app/api/context-war \
+curl -s -X POST https://klymb-context-war.netlify.app/api/context-war \
   -H 'Content-Type: application/json' -d @case.json
 ```
 

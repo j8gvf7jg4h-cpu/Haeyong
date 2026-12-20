@@ -192,9 +192,27 @@ suite was re-run after each change (22 → 25 → 28 → 30 tests).
 
 - Netlify Function `netlify/functions/context-war.js` + `netlify.toml` rewrite `/api/context-war →
   /.netlify/functions/context-war` (status 200) and static publish `public/`.
-- Live verification transcript (POST to the deployed URL with the official demo case) is recorded
-  below once the deployment is verified.
+- Deployed on Netlify: site `klymb-context-war` (`https://klymb-context-war.netlify.app`),
+  production deploy `6b272bd579f9148fc3164e50` on 2026-12-20 10:14 KST, from commit
+  `4087ab65e901d3acead8584e3a0ceb8c2aff50a9`.
+- New Netlify sites in this account start with SSO login protection (`sso_login: true`), which returned
+  a 401 login redirect to an unauthenticated caller. **Revision:** switched `sso_login` off for this
+  site (same as the other public sites on the account) and re-checked from outside: `/` → 200 HTML,
+  `/styles.css` and `/app.js` → 200, and the API is reachable with no sign-in.
 
 ```text
-__LIVE_VERIFY__
+$ curl -s -X POST https://klymb-context-war.netlify.app/api/context-war \
+    -H 'Content-Type: application/json' -d @cw_demo.json
+{"case_id":"CW-001","decision":"eligible","evidence":["D1","D3","D5"], ...}
+
+Live checks (2026-12-20 10:13–10:15 KST, from outside with no cookies):
+  CW-001 official demo  → eligible          [D1, D3, D5]
+  CW-002 correction      → ineligible        [D1, D6]
+  CW-003 conflict        → insufficient_info [D1, D2, D3]
+  CW-004 pending         → insufficient_info [D1, D3]
+  GET  /api/context-war  → 200 service description
+  OPTIONS /api/context-war → 204 (CORS preflight)
+  POST invalid JSON      → 400 {"error":"invalid_json"}
+  GET  /                 → 200 HTML (live UI ran CW-001 against the real endpoint: HTTP 200,
+                           verdict Eligible, cited D1, D3, D5)
 ```
