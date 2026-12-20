@@ -1,0 +1,10 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/context-war"
+  to = "/.netlify/functions/context-war"
+  status = 200
+  force = true
+

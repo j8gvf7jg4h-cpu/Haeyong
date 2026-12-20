@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context War — the records that prove the answer</title>
+  <meta name="description" content="Context War: a deterministic placement-eligibility agent. Given a question and a packet of 30 records, it decides eligible / ineligible / insufficient_info and cites at most five records that prove it.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/">Context<span>War</span></a>
+    <nav aria-label="Main">
+      <a href="#how">How it decides</a>
+      <a href="#api">API</a>
+      <a href="https://github.com/j8gvf7jg4h-cpu/Haeyong" target="_blank" rel="noopener">Source</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <p class="eyebrow">Klymb Vibe Code Hackathon · Problem 1</p>
+      <h1>Which five records, or fewer,<br>prove whether a student qualifies?</h1>
+      <p class="lede">Context War reads a placement packet — final and draft policies, official transcripts,
+        corrections and noisy messages — then returns one decision and the smallest set of records that proves it.</p>
+      <div class="hero-facts" aria-label="Highlights">
+        <div><strong>3</strong><span>decisions</span></div>
+        <div><strong>≤ 5</strong><span>cited records</span></div>
+        <div><strong>30</strong><span>records per packet</span></div>
+        <div><strong>0</strong><span>LLM calls · deterministic</span></div>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Interactive demo">
+      <div class="panel case-panel">
+        <div class="panel-head">
+          <h2>Case packet</h2>
+          <span class="muted">Pick a sample, or edit the JSON</span>
+        </div>
+        <div class="samples" id="samples" role="tablist" aria-label="Sample cases"></div>
+        <label class="sr-only" for="case-input">Case JSON</label>
+        <textarea id="case-input" spellcheck="false" autocomplete="off" aria-describedby="run-status"></textarea>
+        <div class="actions">
+          <button id="run-btn" type="button">Run decision</button>
+          <span id="run-status" class="muted" role="status">The button POSTs this packet to the live <code>/api/context-war</code> endpoint.</span>
+        </div>
+      </div>
+
+      <div class="panel result-panel" id="result" aria-live="polite">
+        <div class="panel-head">
+          <h2>Verdict</h2>
+          <span class="muted" id="result-meta"></span>
+        </div>
+        <div id="result-body" class="result-empty">
+          <p>No decision yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="section how">
+      <div class="section-head">
+        <p class="eyebrow">Decision procedure</p>
+        <h2>How it decides</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Separate authority</h3>
+          <p>Every record is classified before it is read: policy (final or draft), official record
+            (transcript, exam cell, registrar, attendance register…), official correction, or unofficial
+            message (senior, WhatsApp, forwarded chat). Unofficial text never enters a decision.</p>
+        </li>
+        <li>
+          <h3>Resolve versions</h3>
+          <p>A final policy replaces its draft, and a newer or revised final replaces an older edition.
+            An official correction replaces the earlier value it corrects; if a correction withdraws a
+            record without stating a new value, that fact becomes a gap.</p>
+        </li>
+        <li>
+          <h3>Check every requirement</h3>
+          <p>The governing policy is parsed into requirements (CGPA, active backlogs, attendance, school
+            percentages, branch, batch, dues, discipline, test, …) and each one is evaluated against the
+            student's official records: met, failed, missing, or in conflict.</p>
+        </li>
+        <li>
+          <h3>Cite the minimum</h3>
+          <p>One proven disqualifier is enough for <em>ineligible</em>. Otherwise a missing record or two
+            official records that disagree yield <em>insufficient_info</em> — with the gap notice or both
+            conflicting records cited. Only when every requirement is met is the student <em>eligible</em>,
+            citing the final policy plus one proof record per requirement.</p>
+        </li>
+      </ol>
+      <div class="formula">
+        <p><strong>Case score (100)</strong> — decision 40 · evidence 60.</p>
+        <p>Evidence points = 120 × matching IDs ÷ (submitted IDs + expected IDs).</p>
+        <p class="muted">The 5-record cap applies to the citations returned, never to what the agent may read.
+          Extra citations dilute the ratio: 3 of 3 = 60, 2 of 3 = 48, 5 with 2 unrelated = 45.</p>
+      </div>
+    </section>
+
+    <section id="api" class="section api">
+      <div class="section-head">
+        <p class="eyebrow">Contract</p>
+        <h2>One endpoint, one JSON reply</h2>
+      </div>
+      <div class="api-grid">
+        <div>
+          <h3>Request</h3>
+          <pre><code>POST /api/context-war
+Content-Type: application/json
+
+{
+  "case_id": "CW-001",
+  "question": "Does Asha qualify for the Nexa drive?",
+  "documents": [
+    { "id": "D1", "text": "Nexa drive policy (final): CGPA of at least 7.0 and zero active backlogs." },
+    { "id": "D2", "text": "Nexa drive policy (draft): CGPA of at least 7.5." },
+    { "id": "D3", "text": "Official transcript, Asha: CGPA 7.2." },
+    { "id": "D4", "text": "Message from a senior: Nexa now needs a CGPA of 8.0." },
+    { "id": "D5", "text": "Exam cell record, Asha: no active backlogs." }
+  ]
+}</code></pre>
+        </div>
+        <div>
+          <h3>Response</h3>
+          <pre><code>{
+  "case_id": "CW-001",
+  "decision": "eligible",
+  "evidence": ["D1", "D3", "D5"]
+}</code></pre>
+          <p class="muted"><code>decision</code> is <code>eligible</code>, <code>ineligible</code> or
+            <code>insufficient_info</code>. <code>evidence</code> is 1–5 distinct document IDs from the request.
+            Other fields in the response (explanation, requirements, ignored) are for the interface and are ignored by the grader.</p>
+          <pre class="curl"><code>curl -s -X POST https://YOUR-SITE.netlify.app/api/context-war \
+  -H 'Content-Type: application/json' \
+  -d @case.json</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Context War — built for the Klymb Vibe Code Hackathon. Deterministic rules engine, no API keys, no personal data.</p>
+    <p><a href="https://github.com/j8gvf7jg4h-cpu/Haeyong" target="_blank" rel="noopener">github.com/j8gvf7jg4h-cpu/Haeyong</a></p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

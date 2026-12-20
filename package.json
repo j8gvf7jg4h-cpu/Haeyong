@@ -1,0 +1,14 @@
+{
+  "name": "klymb-context-war",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Context War — deterministic placement-eligibility agent for the Klymb Vibe Code Hackathon (Problem 1).",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/run-tests.cjs",
+    "start": "node scripts/local-server.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
